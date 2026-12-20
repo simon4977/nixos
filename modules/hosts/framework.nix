@@ -1,0 +1,86 @@
+{
+  inputs,
+  self,
+  config,
+  lib,
+  ...
+}:
+let
+  user = "simon";
+
+  features = [
+    "bat"
+    "bitwarden-desktop"
+    "btop"
+    "delta"
+    "docker"
+    "eza"
+    "fd"
+    "fonts"
+    "foot"
+    "fzf"
+    "gh"
+    "git"
+    "gitui"
+    "greetd"
+    "helix"
+    "herdr"
+    "home-manager"
+    "jq"
+    "jujutsu"
+    "lazydocker"
+    "localsend"
+    "neovim"
+    "niri"
+    "nix"
+    "nixfmt-tree"
+    "nixos"
+    "noctalia"
+    "pi"
+    "ripgrep"
+    "starship"
+    "stylix"
+    "tealdeer"
+    "tuicr"
+    "yazi"
+    "zed"
+    "zen"
+    "zoxide"
+    "zsh"
+  ];
+
+  inherit (config.flake.modules) nixos homeManager;
+
+  feature =
+    name:
+    lib.throwIfNot (nixos ? ${name} || homeManager ? ${name}) "unknown feature: ${name}" {
+      imports = lib.optional (nixos ? ${name}) nixos.${name};
+      home-manager.sharedModules = lib.optional (homeManager ? ${name}) homeManager.${name};
+    };
+in
+{
+  flake.nixosConfigurations.framework = inputs.nixpkgs.lib.nixosSystem {
+    modules = map feature features ++ [
+      inputs.nixos-hardware.nixosModules.framework-intel-core-ultra-series3
+      ../../hosts/framework/hardware-configuration.nix
+      {
+        nixpkgs.hostPlatform = "x86_64-linux";
+        networking.hostName = "framework";
+        system.configurationRevision = self.rev or self.dirtyRev or null;
+        system.stateVersion = "26.11";
+
+        users.users.${user} = {
+          isNormalUser = true;
+          extraGroups = [
+            "docker"
+            "networkmanager"
+            "video"
+            "wheel"
+          ];
+        };
+
+        home-manager.users.${user}.home.stateVersion = "26.11";
+      }
+    ];
+  };
+}
