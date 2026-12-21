@@ -26,6 +26,7 @@ let
     "helix"
     "herdr"
     "home-manager"
+    "hyprland"
     "jq"
     "jujutsu"
     "lazydocker"

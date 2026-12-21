@@ -4,7 +4,7 @@
     {
       services.greetd = {
         enable = true;
-        settings.default_session.command = "${lib.getExe pkgs.tuigreet} --time --remember --cmd niri-session";
+        settings.default_session.command = "${lib.getExe pkgs.tuigreet} --time --remember --cmd Hyprland";
       };
     };
 }
