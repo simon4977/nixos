@@ -1,7 +1,10 @@
 {
   flake.modules.nixos.nixos = { pkgs, ... }: {
     boot.kernelPackages = pkgs.linuxPackages_latest;
-    boot.loader.systemd-boot.enable = true;
+    boot.loader.limine = {
+      enable = true;
+      efiSupport = true;
+    };
     boot.loader.efi.canTouchEfiVariables = true;
 
     networking.networkmanager.enable = true;
