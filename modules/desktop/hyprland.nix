@@ -8,114 +8,167 @@
     {
       config,
       lib,
+      link,
       pkgs,
       ...
     }:
     let
-      c = config.lib.stylix.colors.withHashtag;
+      c = config.lib.stylix.colors;
       noctalia = lib.getExe config.programs.noctalia.package;
       msg = command: "${noctalia} msg ${command}";
       workspaces = lib.range 1 10;
       key = n: toString (lib.mod n 10);
+      rgb = color: "rgb(${color})";
+      mkBind = kb: dispatch: {
+        _args = [
+          kb
+          (lib.generators.mkLuaInline dispatch)
+        ];
+      };
+      mkBindLocked = kb: dispatch: {
+        _args = [
+          kb
+          (lib.generators.mkLuaInline dispatch)
+          { locked = true; }
+        ];
+      };
+      mkBindMouse = kb: dispatch: {
+        _args = [
+          kb
+          (lib.generators.mkLuaInline dispatch)
+          { mouse = true; }
+        ];
+      };
     in
     {
       home.packages = with pkgs; [
         grim
+        nwg-displays
         slurp
       ];
 
+      xdg.configFile."hypr/monitors.lua".source = link "config/hypr/monitors.lua";
+
       wayland.windowManager.hyprland = {
         enable = true;
+        configType = "lua";
         settings = {
-          input = {
-            kb_options = "ctrl:nocaps";
-            touchpad = {
-              natural_scroll = true;
-              tap-to-click = true;
-              disable_while_typing = true;
+          config = {
+            input = {
+              kb_options = "ctrl:nocaps";
+              touchpad = {
+                natural_scroll = true;
+                tap_to_click = true;
+                disable_while_typing = true;
+              };
+            };
+
+            general = {
+              gaps_in = 10;
+              gaps_out = 10;
+              border_size = 4;
+              "col.active_border" = lib.mkForce (rgb c.base0A);
+              "col.inactive_border" = lib.mkForce (rgb c.base03);
+            };
+
+            decoration = {
+              border_part_of_window = false;
+              rounding = 0;
+            };
+
+            group = {
+              "col.border_active" = lib.mkForce (rgb c.base0A);
+              "col.border_inactive" = lib.mkForce (rgb c.base03);
+            };
+
+            misc = {
+              disable_hyprland_logo = true;
+              disable_splash_rendering = true;
+              focus_on_activate = true;
             };
           };
 
-          general = {
-            gaps_in = 10;
-            gaps_out = 10;
-            border_size = 4;
-            "col.active_border" = "rgb(${c.base0A})";
-            "col.inactive_border" = "rgb(${c.base03})";
-          };
-
-          decoration = {
-            border_part_of_window = false;
-            rounding = 0;
-          };
-
-          group = {
-            "col.border_active" = "rgb(${c.base0A})";
-            "col.border_inactive" = "rgb(${c.base03})";
-          };
-
-          misc = {
-            disable_hyprland_logo = true;
-            disable_splash_rendering = true;
-            focus_on_activate = true;
-          };
-
           bind = [
-            "SUPER, Return, exec, ${lib.getExe config.programs.foot.package}"
-            "SUPER, B, exec, ${lib.getExe config.programs.zen-browser.package}"
-            "SUPER, D, exec, ${msg "panel-toggle launcher"}"
-            "SUPER, S, exec, ${msg "panel-toggle control-center"}"
-            "SUPER SHIFT, comma, exec, ${msg "settings-toggle"}"
-            "SUPER ALT, L, exec, ${msg "session lock"}"
-            "ALT, Tab, exec, ${msg "window-switcher hold"}"
-            "ALT SHIFT, Tab, exec, ${msg "window-switcher hold reverse"}"
+            (mkBind "SUPER + RETURN" ''hl.dsp.exec_cmd("${lib.getExe config.programs.foot.package}")'')
+            (mkBind "SUPER + B" ''hl.dsp.exec_cmd("${lib.getExe config.programs.zen-browser.package}")'')
+            (mkBind "SUPER + D" ''hl.dsp.exec_cmd("${msg "panel-toggle launcher"}")'')
+            (mkBind "SUPER + S" ''hl.dsp.exec_cmd("${msg "panel-toggle control-center"}")'')
+            (mkBind "SUPER + SHIFT + COMMA" ''hl.dsp.exec_cmd("${msg "settings-toggle"}")'')
+            (mkBind "SUPER + ALT + L" ''hl.dsp.exec_cmd("${msg "session lock"}")'')
+            (mkBind "ALT + TAB" ''hl.dsp.exec_cmd("${msg "window-switcher hold"}")'')
+            (mkBind "ALT + SHIFT + TAB" ''hl.dsp.exec_cmd("${msg "window-switcher hold reverse"}")'')
 
-            "SUPER, Q, closewindow"
-            "SUPER, F, fullscreen, 0"
-            "SUPER, M, fullscreen, 1"
-            "SUPER, R, resizeactive, exact 0.5 0.5"
-            "SUPER, Equal, resizeactive, 10 0"
-            "SUPER, Minus, resizeactive, -10 0"
-            "SUPER SHIFT, Space, togglefloating"
-            "SUPER, Comma, togglegroup"
-            "SUPER, Period, moveoutofgroup"
+            (mkBind "SUPER + Q" "hl.dsp.window.close()")
+            (mkBind "SUPER + F" ''hl.dsp.window.fullscreen({ mode = "fullscreen" })'')
+            (mkBind "SUPER + M" ''hl.dsp.window.fullscreen({ mode = "maximized" })'')
+            (mkBind "SUPER + R" "hl.dsp.window.resize({ x = 0.5, y = 0.5 })")
+            (mkBind "SUPER + EQUAL" "hl.dsp.window.resize({ x = 10, y = 0, relative = true })")
+            (mkBind "SUPER + MINUS" "hl.dsp.window.resize({ x = -10, y = 0, relative = true })")
+            (mkBind "SUPER + SHIFT + SPACE" ''hl.dsp.window.float({ action = "toggle" })'')
+            (mkBind "SUPER + COMMA" "hl.dsp.group.toggle()")
+            (mkBind "SUPER + PERIOD" "hl.dsp.window.move({ out_of_group = true })")
 
-            "SUPER, H, movefocus, l"
-            "SUPER, J, movefocus, d"
-            "SUPER, K, movefocus, u"
-            "SUPER, L, movefocus, r"
-            "SUPER SHIFT, H, movewindow, l"
-            "SUPER SHIFT, J, movewindow, d"
-            "SUPER SHIFT, K, movewindow, u"
-            "SUPER SHIFT, L, movewindow, r"
+            (mkBind "SUPER + H" ''hl.dsp.focus({ direction = "left" })'')
+            (mkBind "SUPER + J" ''hl.dsp.focus({ direction = "down" })'')
+            (mkBind "SUPER + K" ''hl.dsp.focus({ direction = "up" })'')
+            (mkBind "SUPER + L" ''hl.dsp.focus({ direction = "right" })'')
+            (mkBind "SUPER + SHIFT + H" ''hl.dsp.window.move({ direction = "left" })'')
+            (mkBind "SUPER + SHIFT + J" ''hl.dsp.window.move({ direction = "down" })'')
+            (mkBind "SUPER + SHIFT + K" ''hl.dsp.window.move({ direction = "up" })'')
+            (mkBind "SUPER + SHIFT + L" ''hl.dsp.window.move({ direction = "right" })'')
+            (mkBind "SUPER + SHIFT + E" "hl.dsp.exit()")
 
-            "SUPER SHIFT, E, exit"
+            (mkBind "PRINT" ''hl.dsp.exec_cmd("grim -g \"$(slurp)\"")'')
+            (mkBind "CTRL + PRINT" ''hl.dsp.exec_cmd("grim")'')
+            (mkBind "ALT + PRINT" ''hl.dsp.exec_cmd("grim -g \"$(hyprctl activewindow -j | jq -r '\"\\(.at[0]),\\(.at[1]) \\(.size[0])x\\(.size[1])\"')\"")'')
           ]
-          ++ map (n: "SUPER, ${key n}, workspace, ${toString n}") workspaces
-          ++ map (n: "SUPER SHIFT, ${key n}, movetoworkspacesilent, ${toString n}") workspaces;
-
-          bindl = [
-            ", XF86AudioRaiseVolume, exec, ${msg "volume-up"}"
-            ", XF86AudioLowerVolume, exec, ${msg "volume-down"}"
-            ", XF86AudioMute, exec, ${msg "volume-mute"}"
-            ", XF86AudioMicMute, exec, ${msg "mic-mute"}"
-            ", XF86AudioPlay, exec, ${msg "media toggle"}"
-            ", XF86AudioNext, exec, ${msg "media next"}"
-            ", XF86AudioPrev, exec, ${msg "media previous"}"
-            ", XF86MonBrightnessUp, exec, ${msg "brightness-up"}"
-            ", XF86MonBrightnessDown, exec, ${msg "brightness-down"}"
-          ];
-
-          bindm = [
-            "SUPER, mouse:272, movewindow"
-            "SUPER, mouse:273, resizewindow"
+          ++ map (n: mkBind "SUPER + ${key n}" "hl.dsp.focus({ workspace = ${toString n} })") workspaces
+          ++ map (b: mkBindLocked b.key ''hl.dsp.exec_cmd("${msg b.cmd}")'') [
+            {
+              key = "XF86AudioRaiseVolume";
+              cmd = "volume-up";
+            }
+            {
+              key = "XF86AudioLowerVolume";
+              cmd = "volume-down";
+            }
+            {
+              key = "XF86AudioMute";
+              cmd = "volume-mute";
+            }
+            {
+              key = "XF86AudioMicMute";
+              cmd = "mic-mute";
+            }
+            {
+              key = "XF86AudioPlay";
+              cmd = "media toggle";
+            }
+            {
+              key = "XF86AudioNext";
+              cmd = "media next";
+            }
+            {
+              key = "XF86AudioPrev";
+              cmd = "media previous";
+            }
+            {
+              key = "XF86MonBrightnessUp";
+              cmd = "brightness-up";
+            }
+            {
+              key = "XF86MonBrightnessDown";
+              cmd = "brightness-down";
+            }
+          ]
+          ++ [
+            (mkBindMouse "SUPER + mouse:272" "hl.dsp.window.drag()")
+            (mkBindMouse "SUPER + mouse:273" "hl.dsp.window.resize()")
           ];
         };
 
         extraConfig = ''
-          bind = PRINT, exec, grim -g "$(slurp)"
-          bind = CTRL, PRINT, exec, grim
-          bind = ALT, PRINT, exec, grim -g "$(hyprctl activewindow -j | jq -r '"\(.at[0]),\(.at[1]) \(.size[0])x\(.size[1])")')"
+          pcall(require, "monitors")
         '';
       };
     };
