@@ -52,6 +52,7 @@ let
     "syncthing"
     "tealdeer"
     "tuicr"
+    "wl-clipboard"
     "yazi"
     "zed"
     "zen"
