@@ -14,6 +14,7 @@ let
     "btop"
     "delta"
     "docker"
+    "dolphin"
     "eza"
     "fd"
     "fonts"
