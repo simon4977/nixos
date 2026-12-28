@@ -1,6 +1,16 @@
 {
-  flake.modules.nixos.hyprland = {
-    programs.hyprland.enable = true;
+  flake.modules.nixos.hyprland = { pkgs, ... }: {
+    programs.hyprland = {
+      enable = true;
+      package = pkgs.hyprland.overrideAttrs (old: {
+        postInstall = (old.postInstall or "") + ''
+          printf '#!/bin/sh\nexec %s >/dev/null 2>&1\n' "$out/bin/start-hyprland" > $out/bin/hyprland-quiet
+          chmod +x $out/bin/hyprland-quiet
+          substituteInPlace $out/share/wayland-sessions/hyprland.desktop \
+            --replace "$out/bin/start-hyprland" "$out/bin/hyprland-quiet"
+        '';
+      });
+    };
     environment.sessionVariables = {
       GTK_CSD = "0";
       QT_WAYLAND_DISABLE_WINDOWDECORATION = "1";
