@@ -8,6 +8,7 @@
       home.packages = [
         pkgs.pi-coding-agent
         pkgs.nodejs
+        pkgs.ffmpeg
       ];
 
       home.file.".pi/agent/settings.json".source = jsonFormat.generate "pi-settings.json" {
