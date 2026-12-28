@@ -26,7 +26,6 @@ let
     "fzf"
     "gh"
     "git"
-    "git-lfs"
     "gitui"
     "gnome-keyring"
     "helix"

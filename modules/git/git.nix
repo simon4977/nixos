@@ -2,6 +2,7 @@
   flake.modules.homeManager.git = {
     programs.git = {
       enable = true;
+      lfs.enable = true;
       settings = {
         user = {
           name = "simon4977";
