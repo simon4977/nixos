@@ -27,6 +27,7 @@ let
     "gh"
     "git"
     "gitui"
+    "gnome-keyring"
     "helix"
     "herdr"
     "hibernate"
