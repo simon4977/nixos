@@ -36,7 +36,6 @@ let
     "lazydocker"
     "localsend"
     "neovim"
-    "niri"
     "nix"
     "nixfmt-tree"
     "nixos"
