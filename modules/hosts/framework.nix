@@ -17,6 +17,7 @@ let
     "docker"
     "dolphin"
     "eza"
+    "fastfetch"
     "fd"
     "fonts"
     "fooyin"
