@@ -7,7 +7,7 @@
       enable = true;
       profiles.default = {
         isDefault = true;
-        settings."zen.view.compact.hide-tabbar" = false;
+        settings."zen.view.compact.show-sidebar-and-toolbar-on-hover" = false;
       };
     };
 
