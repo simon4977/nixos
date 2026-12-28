@@ -89,6 +89,10 @@
               disable_splash_rendering = true;
               focus_on_activate = true;
             };
+
+            xwayland = {
+              force_zero_scaling = true;
+            };
           };
 
           bind = [
