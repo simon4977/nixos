@@ -6,12 +6,5 @@
       "/etc/cryptsetup-keys.d/swap.key";
 
     boot.initrd.secrets."/etc/cryptsetup-keys.d/swap.key" = "/etc/cryptsetup-keys.d/swap.key";
-
-    environment.etc."systemd/sleep.conf".text = ''
-      [Sleep]
-      HibernateDelaySec=60min
-    '';
-
-    services.logind.settings.Login.HandleLidSwitch = "suspend-then-hibernate";
   };
 }
