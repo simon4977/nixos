@@ -47,6 +47,7 @@ let
     "ripgrep"
     "signal-desktop"
     "starship"
+    "steam"
     "stremio"
     "stylix"
     "syncthing"
