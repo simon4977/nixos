@@ -57,6 +57,7 @@
             input = {
               kb_options = "ctrl:nocaps";
               touchpad = {
+                clickfinger_behavior = true;
                 natural_scroll = true;
                 tap_to_click = true;
                 disable_while_typing = true;
@@ -125,6 +126,9 @@
             (mkBind "ALT + PRINT" ''hl.dsp.exec_cmd("grim -g \"$(hyprctl activewindow -j | jq -r '\"\\(.at[0]),\\(.at[1]) \\(.size[0])x\\(.size[1])\"')\"")'')
           ]
           ++ map (n: mkBind "SUPER + ${key n}" "hl.dsp.focus({ workspace = ${toString n} })") workspaces
+          ++ map (
+            n: mkBind "SUPER + SHIFT + ${key n}" "hl.dsp.window.move({ workspace = ${toString n} })"
+          ) workspaces
           ++ map (b: mkBindLocked b.key ''hl.dsp.exec_cmd("${msg b.cmd}")'') [
             {
               key = "XF86AudioRaiseVolume";
