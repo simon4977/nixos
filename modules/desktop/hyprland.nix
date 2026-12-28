@@ -81,6 +81,8 @@
               "col.border_inactive" = lib.mkForce (rgb c.base03);
             };
 
+            animations.enabled = false;
+
             misc = {
               disable_hyprland_logo = true;
               disable_splash_rendering = true;
