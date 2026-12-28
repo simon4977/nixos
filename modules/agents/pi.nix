@@ -1,12 +1,26 @@
 {
   flake.modules.homeManager.pi =
-    { pkgs, link, ... }:
+    {
+      pkgs,
+      lib,
+      link,
+      ...
+    }:
     let
       jsonFormat = pkgs.formats.json { };
+      pi = pkgs.symlinkJoin {
+        name = "pi-coding-agent";
+        paths = [ pkgs.pi-coding-agent ];
+        nativeBuildInputs = [ pkgs.makeWrapper ];
+        postBuild = ''
+          wrapProgram $out/bin/pi \
+            --prefix LD_LIBRARY_PATH : ${lib.makeLibraryPath [ pkgs.alsa-lib ]}
+        '';
+      };
     in
     {
       home.packages = [
-        pkgs.pi-coding-agent
+        pi
         pkgs.nodejs
         pkgs.ffmpeg
       ];
