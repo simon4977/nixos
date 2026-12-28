@@ -1,10 +1,5 @@
 {
-  flake.modules.nixos.steam = { pkgs, ... }: {
+  flake.modules.nixos.steam = {
     programs.steam.enable = true;
-    programs.steam.package = pkgs.steam.override {
-      extraEnv = {
-        STEAM_FORCE_DESKTOPUI_SCALING = "2";
-      };
-    };
   };
 }
