@@ -1,6 +1,15 @@
 {
   flake.modules.nixos.nixos = { pkgs, ... }: {
     boot.kernelPackages = pkgs.linuxPackages_latest;
+    boot.plymouth.enable = true;
+    boot.consoleLogLevel = 3;
+    boot.kernelParams = [
+      "quiet"
+      "udev.log_priority=3"
+      "rd.udev.log_priority=3"
+      "systemd.show_status=auto"
+      "rd.systemd.show_status=auto"
+    ];
     boot.loader.limine = {
       enable = true;
       efiSupport = true;
