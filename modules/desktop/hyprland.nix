@@ -1,7 +1,11 @@
 {
   flake.modules.nixos.hyprland = {
     programs.hyprland.enable = true;
-    environment.sessionVariables.NIXOS_OZONE_WL = "1";
+    environment.sessionVariables = {
+      GTK_CSD = "0";
+      QT_WAYLAND_DISABLE_WINDOWDECORATION = "1";
+      NIXOS_OZONE_WL = "1";
+    };
   };
 
   flake.modules.homeManager.hyprland =
