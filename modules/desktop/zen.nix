@@ -5,7 +5,10 @@
 
     programs.zen-browser = {
       enable = true;
-      profiles.default.isDefault = true;
+      profiles.default = {
+        isDefault = true;
+        settings."zen.view.compact.hide-tabbar" = false;
+      };
     };
 
     stylix.targets.zen-browser.profileNames = [ "default" ];
