@@ -45,6 +45,7 @@ let
     "noctalia-greeter"
     "pi"
     "picard"
+    "pipewire"
     "ripgrep"
     "signal-desktop"
     "starship"
