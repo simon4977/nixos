@@ -27,6 +27,6 @@
   };
 
   flake.modules.homeManager.stylix = {
-    stylix.targets.river.enable = false;
+    stylix.targets.river-classic.enable = false;
   };
 }
